@@ -25,41 +25,44 @@
 .etapa select{min-width:0;flex:1;padding:7px 9px;border:1px solid var(--linha);border-radius:8px;background:var(--creme);color:var(--pinho);font:inherit}
 
 .pedido .pedido-pronto{background:#e4efdf;color:#214f3c;font-weight:650;padding:9px 11px;border-radius:9px;margin:7px 0}
-.clube-demo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px;border-radius:14px}
-.clube-demo h2{font:600 21px Georgia,serif;margin:0 0 5px}
-.clube-demo p{font-size:13px;margin:0}
-.clube-demo strong{font-size:16px;white-space:nowrap}
-.hora-maluca {
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
-  gap:0;
-  padding:0;
-  margin:14px 0 20px;
-  overflow:hidden;
-  border:0;
-  border-radius:20px;
-  background:#26382e;
-  color:#fff9ee;
-  box-shadow:0 14px 26px #26382e32;
+.topo-acoes{display:flex;align-items:center;gap:8px;flex:none}
+.topo-clube{min-height:35px;padding:5px 10px;border:0;border-radius:999px;background:#efd195;color:#29392c;font-size:13px;font-weight:800;white-space:nowrap}
+.clube-demo{scroll-margin-top:90px;margin:15px 0;padding:16px;border:1px solid #dce5d9;border-radius:15px;background:#fffdfa}
+.clube-demo-saldo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:2px solid #e5d5a8}
+.clube-demo h2{font:700 clamp(19px,5vw,26px) Georgia,serif;margin:0}
+.clube-demo strong{color:#183d2f;font-size:15px;white-space:nowrap}
+.clube-demo p{font-size:14px;margin:9px 0 0;color:#294a3d}
+.clube-demo .clube-demo-nota{font-size:12px;color:#5a7165}
+.hora-maluca{position:relative;display:grid;align-items:end;min-height:470px;isolation:isolate;overflow:hidden;border-radius:22px;background:#18382e;color:#fff9ee;box-shadow:0 13px 28px #18382e2e;margin:0 0 17px}
+.hora-maluca-foto,.hora-maluca-foto img,.hora-maluca-foto::after{position:absolute;inset:0;width:100%;height:100%}
+.hora-maluca-foto{z-index:-1}
+.hora-maluca-foto img{height:78%;object-fit:cover;object-position:center 22%}
+.hora-maluca-foto::after{content:"";background:linear-gradient(180deg,#102b2100 21%,#102e2361 37%,#153529 67%,#153529 100%)}
+.hora-maluca-etiquetas{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:6px}
+.hora-maluca-etiquetas span,.hora-maluca-etiquetas strong{padding:7px 11px;border-radius:50px;font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.05em}
+.hora-maluca-etiquetas span{background:#a51346;color:#fff}
+.hora-maluca-etiquetas strong{background:#fff0ce;color:#4b3216}
+.hora-maluca-conteudo{width:100%;min-width:0;padding:18px 16px 14px}
+.hora-maluca h1{color:#fffdf5;margin:0 0 5px;font:700 clamp(33px,8vw,62px)/.97 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+.hora-maluca-preco{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap}
+.hora-maluca-preco del{color:#f3e9d4;font-size:14px}
+.hora-maluca-preco strong{color:#ffda90;font:700 clamp(41px,10vw,70px)/1.05 Georgia,serif;white-space:nowrap}
+.hora-maluca .hora-maluca-pontos{margin:9px 0 11px;padding:9px 10px;border:1px solid #e7c77780;border-radius:10px;background:#ebe4c31b;color:#fff4de;font-size:14px}
+.hora-maluca-pontos strong{color:#ffda90}
+.hora-maluca button{width:100%;min-height:48px;padding:9px 12px;border:0;border-radius:11px;background:#f0ca79;color:#292a19;font-size:16px;font-weight:850}
+.hora-maluca-prazo{margin:8px 0 0;text-align:center;color:#f4eddd;font-size:12px}
+.hora-maluca-prazo strong{color:#ffda90;font-variant-numeric:tabular-nums}
+@media(min-width:700px){
+  .hora-maluca{min-height:420px}
+  .hora-maluca-foto img{width:73%;height:100%;left:auto;object-position:center 45%}
+  .hora-maluca-foto::after{background:linear-gradient(90deg,#153529 23%,#153529eb 34%,#15352920 71%)}
+  .hora-maluca-conteudo{max-width:510px;padding:58px 30px 24px}
+  .hora-maluca-etiquetas{top:21px;left:30px;right:24px}
+  .hora-maluca-prazo{text-align:left}
 }
-.hora-maluca-foto {position:relative; min-height:290px; background:#e8d8c0}
-.hora-maluca-foto img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 45%}
-.hora-maluca-foto span {position:absolute; top:14px; left:14px; padding:8px 13px; border-radius:100px; background:#ffb451; color:#282713; font-size:15px; font-weight:850}
-.hora-maluca-conteudo {min-width:0; padding:22px clamp(18px,4vw,42px)}
-.hora-maluca-topo {display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px}
-.hora-maluca h2 {margin:0; color:#ffd387; font:700 clamp(27px,6vw,54px)/.98 Georgia,serif}
-.hora-maluca h3 {margin:15px 0 3px; font-size:16px; font-weight:650}
-.hora-maluca-topo span {background:#ffffff1b; border-radius:8px; padding:3px 7px; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums}
-.hora-maluca-preco {display:flex; flex-direction:column; gap:2px}
-.hora-maluca-preco del {color:#e2dfcf; font-size:14px}
-.hora-maluca-preco strong {color:#fff9ee; font:700 clamp(29px,7vw,60px)/1.05 Georgia,serif; white-space:nowrap}
-.hora-maluca .hora-maluca-pontos {margin:10px 0 14px; color:#ffd387; font-size:14px; font-weight:700}
-.hora-maluca button {width:100%; min-height:44px; padding:8px 12px; border:0; border-radius:10px; background:#ffb451; color:#252915; font-size:14px; font-weight:800}
-@media (max-width:560px) {
-  .hora-maluca {grid-template-columns:minmax(0,1fr)}
-  .hora-maluca-foto {min-height:145px; height:clamp(145px,42vw,205px)}
-  .hora-maluca-conteudo {padding:16px}
-  .hora-maluca h2 {font-size:clamp(32px,9vw,48px)}
-  .hora-maluca-preco {flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:4px 10px}
-  .hora-maluca-preco strong {font-size:clamp(34px,10vw,52px)}
+@media(max-width:350px){
+  .topo-acoes{gap:5px}
+  .topo-clube{padding:4px 8px}
+  .topo .marca span{display:none}
+  .hora-maluca{min-height:435px}
 }
