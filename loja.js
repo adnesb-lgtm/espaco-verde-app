@@ -48,6 +48,9 @@ function tempoLancamento(ms) {
   return (d ? d + (d === 1 ? ' dia ' : ' dias ') : '') + String(h).padStart(2, '0') + 'h ' + String(min).padStart(2, '0') + 'min';
 }
 function bonusResgatado() { return recuperar('ev-previa-boas-vindas', false) === true; }
+function primeiraCompraFeita() { return previaLer().some(p => (p.pontosCreditados || 0) > 0); }
+function bonusLiberado() { return bonusResgatado() && primeiraCompraFeita(); }
+function valorDosPontos(pts) { const l = lojaConfig.clube?.lancamento || {}; return l.referenciaPontos ? Math.floor(pts * l.referenciaCentavos / l.referenciaPontos) : 0; }
 function pontosPrevistos(linhas) {
   const clube = lojaConfig.clube;
   if (!clube?.ativo) return 0;
@@ -69,7 +72,7 @@ function painelClube() {
     <div class="clube-lanc-topo"><h2 id="titulo-clube">Clube Espaço Verde</h2><strong>${saldo} pts</strong></div>
     ${meta ? `<div class="clube-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(saldo, meta)}"><i style="width:${pct}%"></i></div>
     <p class="clube-meta">${falta ? `Faltam <b>${falta} pontos</b> para ganhar <b>${dinheiro(l.metaDescontoCentavos)} de desconto</b>` : `<b>Você já pode trocar seus pontos por ${dinheiro(l.metaDescontoCentavos)} de desconto!</b>`}</p>` : ''}
-    <div class="clube-passos"><div><b>1</b>Compre na loja ou no app</div><div><b>2</b>Ganhe ${clube.pontos} ponto por real</div><div><b>3</b>Troque por desconto</div></div>
+    <div class="clube-passos"><div><b>1</b>Compre na loja ou no app</div><div><b>2</b>Ganhe ${clube.pontos} ponto por real</div><div><b>3</b>${l.referenciaPontos ? `${l.referenciaPontos} pts = ${dinheiro(l.referenciaCentavos)} de desconto` : 'Troque por desconto'}</div></div>
     <p class="clube-demo-nota">Prévia de teste: saldo guardado só neste aparelho.</p>
   </section>`;
 }
@@ -83,8 +86,8 @@ function heroLancamento() {
     <div class="lanc-conteudo">
       <p class="lanc-pre">CHEGOU O APP DA ESPAÇO VERDE</p>
       <h1 id="titulo-lancamento">Compre flores e junte pontos a cada compra</h1>
-      <div class="lanc-bonus"><div class="lanc-num">${l.bonusBoasVindas}<small>PONTOS</small></div><p>de <b>presente</b> por usar o app.${restante ? ` E na semana de lançamento, <b>todas as compras valem pontos em dobro.</b>` : ''}</p></div>
-      <button type="button" class="lanc-cta" data-boas-vindas="1"${resgatado ? ' disabled' : ''}>${resgatado ? '✓ Seus ' + l.bonusBoasVindas + ' pontos já estão no Clube' : 'Quero meus ' + l.bonusBoasVindas + ' pontos'}</button>
+      <div class="lanc-bonus"><div class="lanc-num">${l.bonusBoasVindas}<small>PONTOS</small></div><p>de <b>presente</b>${l.referenciaPontos ? ` (${dinheiro(valorDosPontos(l.bonusBoasVindas))})` : ''} na sua <b>primeira compra</b> pelo app.${restante ? ` E na semana de lançamento, <b>todas as compras valem pontos em dobro.</b>` : ''}</p></div>
+      <button type="button" class="lanc-cta" data-boas-vindas="1"${resgatado ? ' disabled' : ''}>${resgatado ? (primeiraCompraFeita() ? '✓ Seus ' + l.bonusBoasVindas + ' pontos já estão no Clube' : '✓ Presente ativado: entra na 1ª compra') : 'Quero meus ' + l.bonusBoasVindas + ' pontos'}</button>
       ${restante ? `<p class="lanc-prazo">Pontos em dobro terminam em <b id="tempo-lancamento" role="timer">${tempoLancamento(restante)}</b></p>` : ''}
     </div>
   </section>`;
@@ -100,7 +103,7 @@ function cartaoOfertaLancamento(p) {
   </article>`;
 }
 function saldoDoClube() {
-  return previaLer().reduce((total, pedido) => total + (pedido.pontosCreditados || 0), 0) + (bonusResgatado() ? (lojaConfig.clube?.lancamento?.bonusBoasVindas || 0) : 0);
+  return previaLer().reduce((total, pedido) => total + (pedido.pontosCreditados || 0), 0) + (bonusLiberado() ? (lojaConfig.clube?.lancamento?.bonusBoasVindas || 0) : 0);
 }
 function atualizarAtalhoDoClube() {
   const atalho = $('topo-clube');
@@ -187,7 +190,7 @@ async function atualizarPedidos(silencioso=false){if(ocupado||consultandoPedidos
 function abrirDetalhe(id){const p=produto(id);if(!p)return;let n=1;const d=$('produto-detalhe');d.innerHTML=`<div class="modal-foto">${foto(p)}</div><h2 class="modal-titulo" id="modal-titulo">${html(p.nome)}</h2><p class="subtitulo">${html(p.categoria)} · Disponível na loja</p><div class="preco">${p.preco<p.precoNormal?`<del>${dinheiro(p.precoNormal)}</del>`:''}<strong>${dinheiro(p.preco)}</strong></div><div class="modal-rodape"><div class="qtd"><button type="button" id="det-menos">−</button><span id="det-qtd">1</span><button type="button" id="det-mais">+</button></div><button type="button" class="principal" id="det-add">Adicionar</button></div>`;$('det-menos').onclick=()=>{n=Math.max(1,n-1);$('det-qtd').textContent=n;};$('det-mais').onclick=()=>{n=Math.min(50,n+1);$('det-qtd').textContent=n;};$('det-add').onclick=()=>{mudarQuantidade(id,n);$('produto-modal').close();};$('produto-modal').showModal();}
 function ir(n){if(ocupado)return;clearTimeout(timer);$('mensagem').hidden=true;pagina=n;if(n==='inicio'){busca='';categoria='Todos';}mostrar();if(n==='pedidos')void atualizarPedidos();else if(['inicio','buscar','carrinho'].includes(n))void refrescarCatalogo();}
 function mostrar(rolar=true){document.querySelectorAll('.navegacao button').forEach(b=>{if(b.dataset.pagina===pagina||b.dataset.pagina==='carrinho'&&pagina==='checkout')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(pagina==='inicio')home();else if(pagina==='buscar')pesquisar();else if(pagina==='carrinho')carrinhoTela();else if(pagina==='checkout')checkout();else if(pagina==='pedidos')pedidosTela();atualizarBadge();atualizarAtalhoDoClube();if(rolar)window.scrollTo(0,0);}
-main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.boasVindas){if(!bonusResgatado()){salvar('ev-previa-boas-vindas',true);avisar('Pronto! '+(lojaConfig.clube?.lancamento?.bonusBoasVindas||0)+' pontos de boas-vindas no seu Clube.');mostrar(false);atualizarAtalhoDoClube();setTimeout(()=>$('clube-espaco-verde')?.scrollIntoView({behavior:'smooth',block:'center'}),150);}return;}if(b.dataset.add)mudarQuantidade(b.dataset.add,1);else if(b.dataset.sub)mudarQuantidade(b.dataset.sub,-1);else if(b.dataset.detalhe)abrirDetalhe(b.dataset.detalhe);else if(b.dataset.categoria){categoria=b.dataset.categoria;busca='';ir('buscar');}});
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.boasVindas){if(!bonusResgatado()){salvar('ev-previa-boas-vindas',true);avisar('Presente ativado! '+(lojaConfig.clube?.lancamento?.bonusBoasVindas||0)+' pontos entram no seu Clube na primeira compra.');mostrar(false);atualizarAtalhoDoClube();setTimeout(()=>$('clube-espaco-verde')?.scrollIntoView({behavior:'smooth',block:'center'}),150);}return;}if(b.dataset.add)mudarQuantidade(b.dataset.add,1);else if(b.dataset.sub)mudarQuantidade(b.dataset.sub,-1);else if(b.dataset.detalhe)abrirDetalhe(b.dataset.detalhe);else if(b.dataset.categoria){categoria=b.dataset.categoria;busca='';ir('buscar');}});
 document.querySelectorAll('.navegacao button').forEach(b=>b.onclick=()=>ir(b.dataset.pagina));$('topo-carrinho').onclick=()=>ir('carrinho');$('topo-clube').onclick=()=>{ir('inicio');$('clube-espaco-verde')?.scrollIntoView({block:'start'});};$('fechar-modal').onclick=()=>$('produto-modal').close();
 async function carregar(){try{const r=await api('catalogo');produtos=r.produtos||[];campanhas=r.campanhas||[];lojaConfig=r.configuracao||lojaConfig;ultimoCatalogo=Date.now();$('nome-loja').textContent=r.loja;mostrar();}catch(e){main.innerHTML=`<div class="vazio"><h2>Loja indisponível</h2><p>${html(e.message)}</p><button type="button" class="principal" id="tentar">Tentar novamente</button></div>`;$('tentar').onclick=carregar;}}
 async function refrescarCatalogo(){if(atualizandoCatalogo||ocupado||pendente||document.hidden||!['inicio','buscar','carrinho'].includes(pagina)||Date.now()-ultimoCatalogo<5000)return;atualizandoCatalogo=true;try{const r=await api('catalogo'),novos=r.produtos||[];ultimoCatalogo=Date.now();if(pendente||ocupado||pagina==='checkout')return;const novasCampanhas=r.campanhas||[];lojaConfig=r.configuracao||lojaConfig;if(JSON.stringify(novos)===JSON.stringify(produtos)&&JSON.stringify(novasCampanhas)===JSON.stringify(campanhas))return;campanhas=novasCampanhas;const mudou=Object.keys(carrinho).some(id=>{const a=produto(id),b=novos.find(p=>p.id===id);return !b||!a||a.preco!==b.preco;});produtos=novos;for(const id of Object.keys(carrinho))if(!produto(id))delete carrinho[id];salvar('ev-loja-carrinho',carrinho);if(pagina==='buscar'&&$('resultados-busca')){resultados();atualizarBadge();}else if(['inicio','carrinho'].includes(pagina))mostrar(false);if(mudou)avisar('Preços ou disponibilidade do carrinho foram atualizados. Confira.');}catch{}finally{atualizandoCatalogo=false;}}
