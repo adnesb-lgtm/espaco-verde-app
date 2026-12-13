@@ -1,0 +1,5 @@
+.instalar{display:flex;align-items:center;gap:.6rem;margin:.6rem .9rem 0;padding:.7rem .8rem;border-radius:14px;background:#fffaf0;border:1px solid #d9cdb4;box-shadow:0 2px 8px rgba(24,56,46,.08);font-size:.92rem;line-height:1.35;color:#18382e}
+.instalar[hidden]{display:none}
+.instalar-texto{flex:1}
+.instalar-acao{flex:none;border:0;border-radius:999px;padding:.55rem 1rem;background:#18382e;color:#fff;font-weight:700;font-size:.9rem}
+.instalar-fechar{flex:none;border:0;background:transparent;font-size:1.4rem;line-height:1;color:#18382e;padding:.2rem .4rem}

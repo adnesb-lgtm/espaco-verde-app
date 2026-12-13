@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18382e"><title>Espaço Verde · Floricultura</title>
+  <meta name="description" content="Flores, plantas e presentes da Espaço Verde.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Espaço Verde">
+  <link rel="stylesheet" href="loja.css"><link rel="stylesheet" href="instalar.css">
+  <script defer src="loja.js"></script><script defer src="instalar.js"></script>
+</head>
+<body>
+  <header class="topo"><div class="marca"><img src="logo.png" alt="" width="43" height="43"><div><strong id="nome-loja">Espaço Verde</strong><span>Flores, plantas e bons momentos</span></div></div><button type="button" class="circulo" id="topo-carrinho" aria-label="Abrir carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/></svg><span id="badge-topo" hidden>0</span></button></header>
+  <div class="demo-faixa"><span>PRÉVIA DE TESTE</span> Pedidos fictícios, ficam só neste celular. Nenhuma cobrança real.</div>
+  <div id="instalar" class="instalar" hidden><div class="instalar-texto" id="instalar-texto"></div><button type="button" id="instalar-botao" class="instalar-acao" hidden>Instalar</button><button type="button" id="instalar-fechar" class="instalar-fechar" aria-label="Fechar aviso">×</button></div>
+  <main id="conteudo" aria-live="polite"><p class="carregando">Carregando a loja…</p></main>
+  <nav class="navegacao" aria-label="Navegação da loja"><button type="button" data-pagina="inicio" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Início</span></button><button type="button" data-pagina="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar</span></button><button type="button" data-pagina="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6m-6 4h6"/></svg><span>Pedidos</span></button><button type="button" data-pagina="carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/></svg><span>Carrinho</span><span id="badge-nav" class="badge" hidden>0</span></button></nav>
+  <div id="mensagem" role="status" class="toast" hidden></div>
+  <dialog id="produto-modal" aria-labelledby="modal-titulo"><div class="modal-topo"><span>Escolha especial</span><button id="fechar-modal" type="button" aria-label="Fechar">×</button></div><div id="produto-detalhe"></div></dialog>
+</body>
+</html>
