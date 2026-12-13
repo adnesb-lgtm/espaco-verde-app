@@ -25,3 +25,9 @@
 .etapa select{min-width:0;flex:1;padding:7px 9px;border:1px solid var(--linha);border-radius:8px;background:var(--creme);color:var(--pinho);font:inherit}
 
 .pedido .pedido-pronto{background:#e4efdf;color:#214f3c;font-weight:650;padding:9px 11px;border-radius:9px;margin:7px 0}
+.hora-maluca,.clube-demo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px;border-radius:14px}
+.hora-maluca{border:1px solid #dac8a8;background:#f5ead5;color:#493620}
+.hora-maluca h2,.clube-demo h2{font:600 21px Georgia,serif;margin:0 0 5px}
+.hora-maluca p,.clube-demo p{font-size:13px;margin:0}
+.hora-maluca button{flex:none;min-height:42px;border:0;border-radius:9px;padding:0 12px;background:var(--pinho);color:white;font-size:13px;font-weight:700}
+.clube-demo strong{font-size:16px;white-space:nowrap}
