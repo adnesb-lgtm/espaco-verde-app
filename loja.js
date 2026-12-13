@@ -36,24 +36,71 @@ function tempoDaOferta(restante) {
   const segundos = Math.ceil(restante / 1000);
   return [Math.floor(segundos / 60), segundos % 60].map(valor => String(valor).padStart(2, '0')).join(':');
 }
+function lancamentoRestante(clube = lojaConfig.clube) {
+  const l = clube?.lancamento;
+  if (!clube?.ativo || !l) return 0;
+  let inicio = recuperar('ev-previa-lancamento-inicio', null);
+  if (inicio === null) { inicio = Date.now(); salvar('ev-previa-lancamento-inicio', inicio); }
+  return Math.max(0, inicio + l.diasEmDobro * 86400000 - Date.now());
+}
+function tempoLancamento(ms) {
+  const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), min = m % 60;
+  return (d ? d + (d === 1 ? ' dia ' : ' dias ') : '') + String(h).padStart(2, '0') + 'h ' + String(min).padStart(2, '0') + 'min';
+}
+function bonusResgatado() { return recuperar('ev-previa-boas-vindas', false) === true; }
 function pontosPrevistos(linhas) {
   const clube = lojaConfig.clube;
   if (!clube?.ativo) return 0;
-  const emDobro = horaMalucaRestante() > 0;
-  const total = linhas.reduce((soma, linha) => soma + linha.valor *
-    (emDobro && linha.produto === clube.horaMaluca.produto ? clube.horaMaluca.multiplicador : 1), 0);
+  const horaMaluca = horaMalucaRestante() > 0;
+  const lancamento = lancamentoRestante() > 0 ? (clube.lancamento?.multiplicador || 1) : 1;
+  const total = linhas.reduce((soma, linha) => soma + linha.valor * Math.max(lancamento,
+    horaMaluca && linha.produto === clube.horaMaluca?.produto ? clube.horaMaluca.multiplicador : 1), 0);
   return Math.floor(total * clube.pontos / clube.baseCentavos);
 }
+function pontosDoProduto(p) {
+  return pontosPrevistos([{ produto: p.id, valor: p.preco }]);
+}
 function painelClube() {
-  if (!lojaConfig.clube?.ativo) return '';
-  return `<section class="clube clube-demo" id="clube-espaco-verde" aria-labelledby="titulo-clube">
-    <div class="clube-demo-saldo"><h2 id="titulo-clube">Clube Espaço Verde</h2><strong>${saldoDoClube()} pontos</strong></div>
-    <p>Acumule pontos nas compras. Na Hora Maluca, a orquídea branca vale o dobro.</p>
-    <p class="clube-demo-nota">Saldo de demonstração, guardado neste aparelho.</p>
+  const clube = lojaConfig.clube;
+  if (!clube?.ativo) return '';
+  const l = clube.lancamento || {}, saldo = saldoDoClube(), meta = l.metaPontos || 0;
+  const pct = meta ? Math.min(100, Math.round(saldo * 100 / meta)) : 0, falta = Math.max(0, meta - saldo);
+  return `<section class="clube clube-lanc" id="clube-espaco-verde" aria-labelledby="titulo-clube">
+    <div class="clube-lanc-topo"><h2 id="titulo-clube">Clube Espaço Verde</h2><strong>${saldo} pts</strong></div>
+    ${meta ? `<div class="clube-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(saldo, meta)}"><i style="width:${pct}%"></i></div>
+    <p class="clube-meta">${falta ? `Faltam <b>${falta} pontos</b> para ganhar <b>${dinheiro(l.metaDescontoCentavos)} de desconto</b>` : `<b>Você já pode trocar seus pontos por ${dinheiro(l.metaDescontoCentavos)} de desconto!</b>`}</p>` : ''}
+    <div class="clube-passos"><div><b>1</b>Compre na loja ou no app</div><div><b>2</b>Ganhe ${clube.pontos} ponto por real</div><div><b>3</b>Troque por desconto</div></div>
+    <p class="clube-demo-nota">Prévia de teste: saldo guardado só neste aparelho.</p>
   </section>`;
 }
+function heroLancamento() {
+  const clube = lojaConfig.clube, l = clube?.lancamento;
+  if (!clube?.ativo || !l) return '';
+  const restante = lancamentoRestante(), resgatado = bonusResgatado();
+  return `<section class="lanc-hero" aria-labelledby="titulo-lancamento">
+    <img class="lanc-foto" src="buque.jpg" alt="" fetchpriority="high">
+    <span class="lanc-selo">NOVIDADE · LANÇAMENTO</span>
+    <div class="lanc-conteudo">
+      <p class="lanc-pre">CHEGOU O APP DA ESPAÇO VERDE</p>
+      <h1 id="titulo-lancamento">Compre flores e junte pontos a cada compra</h1>
+      <div class="lanc-bonus"><div class="lanc-num">${l.bonusBoasVindas}<small>PONTOS</small></div><p>de <b>presente</b> por usar o app.${restante ? ` E na semana de lançamento, <b>todas as compras valem pontos em dobro.</b>` : ''}</p></div>
+      <button type="button" class="lanc-cta" data-boas-vindas="1"${resgatado ? ' disabled' : ''}>${resgatado ? '✓ Seus ' + l.bonusBoasVindas + ' pontos já estão no Clube' : 'Quero meus ' + l.bonusBoasVindas + ' pontos'}</button>
+      ${restante ? `<p class="lanc-prazo">Pontos em dobro terminam em <b id="tempo-lancamento" role="timer">${tempoLancamento(restante)}</b></p>` : ''}
+    </div>
+  </section>`;
+}
+function cartaoOfertaLancamento(p) {
+  const desc = Math.round((p.precoNormal - p.preco) * 100 / p.precoNormal), pts = pontosDoProduto(p), dobro = lancamentoRestante() > 0;
+  return `<article class="lanc-card">
+    <button type="button" class="lanc-card-foto" data-detalhe="${html(p.id)}" aria-label="Ver ${html(p.nome)}">${p.imagem ? `<img src="${html(p.imagem)}" alt="" loading="lazy">` : ''}<span class="lanc-desc">-${desc}%</span>${pts ? `<span class="lanc-pts">★ +${pts} pts${dobro ? ' em dobro' : ''}</span>` : ''}</button>
+    <div class="lanc-card-info"><button type="button" class="lanc-card-nome" data-detalhe="${html(p.id)}">${html(p.nome)}</button>
+      <div class="lanc-precos"><del>${dinheiro(p.precoNormal)}</del><strong>${dinheiro(p.preco)}</strong></div>
+      <p class="lanc-eco">Economize ${dinheiro(p.precoNormal - p.preco)}</p>
+      <button type="button" class="lanc-add" data-add="${html(p.id)}">Adicionar ao carrinho</button></div>
+  </article>`;
+}
 function saldoDoClube() {
-  return previaLer().reduce((total, pedido) => total + (pedido.pontosCreditados || 0), 0);
+  return previaLer().reduce((total, pedido) => total + (pedido.pontosCreditados || 0), 0) + (bonusResgatado() ? (lojaConfig.clube?.lancamento?.bonusBoasVindas || 0) : 0);
 }
 function atualizarAtalhoDoClube() {
   const atalho = $('topo-clube');
@@ -118,7 +165,7 @@ function grade(ps,classe=""){return ps.length?`<div class="produtos ${classe}">$
 function chips(){return `<div class="categorias" aria-label="Categorias">${categorias.map(c=>`<button class="categoria" type="button" data-categoria="${html(c)}" aria-pressed="${categoria===c}">${html(c)}</button>`).join('')}</div>`;}
 function campoBusca(){return `<label class="busca" aria-label="Buscar flores e plantas">${icones.busca}<input id="busca-produto" type="search" placeholder="O que você está procurando?" value="${html(busca)}" autocomplete="off"></label>`;}
 function campanhasLoja(){return '<div class="campanhas-faixa" aria-label="Campanhas da loja">'+campanhas.map(c=>{const p=produto(c.produto);if(!p)return '';return `<article class="campanha-card" data-estilo="${html(c.estilo)}"><div class="campanha-foto">${p.imagem?`<img src="${html(p.imagem)}" alt="${html(p.nome)}">`:'<div class="campanha-sem-foto">✿</div>'}${p.ilustrativa?'<small>Foto ilustrativa</small>':''}</div><div class="campanha-conteudo"><span class="campanha-rotulo">${html(c.rotulo)}</span><h2>${html(p.nome)}</h2><p>${html(c.frase)}</p><div class="campanha-preco">${p.preco<p.precoNormal?`<del>${dinheiro(p.precoNormal)}</del>`: ''}${dinheiro(p.preco)}</div><button type="button" class="campanha-cta" data-detalhe="${html(p.id)}">Ver produto →</button></div></article>`;}).join('')+'</div>'+(campanhas.length>1?'<p class="campanha-deslize">Deslize para ver os outros destaques →</p>':'');}
-function home(){const destaqueHoraMaluca=cartaoHoraMaluca();const emOferta=produtos.filter(p=>p.preco<p.precoNormal&&p.tipo!=='rebaixa'),rebaixados=produtos.filter(p=>p.preco<p.precoNormal&&p.tipo==='rebaixa'),destaques=[...produtos].sort((a,b)=>Number(Boolean(b.imagem))-Number(Boolean(a.imagem))).slice(0,8);main.innerHTML=`${destaqueHoraMaluca?'':`<div class="boas-vindas"><div><p>Bem-vindo à nossa loja</p><h1>Um carinho em cada flor.</h1></div></div>`}${destaqueHoraMaluca}${campoBusca()}${destaqueHoraMaluca?'':campanhas.length?campanhasLoja():`<section class="hero"><img src="buque.jpg" alt="Arranjo de flores em tons delicados"><div class="hero-texto"><span class="rotulo">Espaço Verde</span><h2>Flores para todos os momentos</h2><p>Escolha uma lembrança especial ou renove seu jardim.</p><button type="button" data-categoria="Flores">Ver flores</button></div></section>`}${painelClube()}<section class="secao"><div class="secao-titulo"><h2>Encontre sua planta</h2></div>${chips()}</section>${emOferta.length?`<section class="secao"><div class="secao-titulo"><h2>Ofertas da loja</h2><button type="button" data-categoria="Ofertas">Ver todas</button></div>${grade(emOferta.slice(0,4),emOferta.length===1?"oferta-unica":"")}</section>`:''}${rebaixados.length?`<section class="secao"><div class="secao-titulo"><h2>Preços reduzidos</h2><button type="button" data-categoria="Preços reduzidos">Ver todos</button></div>${grade(rebaixados.slice(0,4),rebaixados.length===1?"oferta-unica":"")}</section>`:''}<section class="secao"><div class="secao-titulo"><h2>Escolhas especiais</h2><button type="button" data-categoria="Todos">Ver catálogo</button></div>${grade(destaques)}</section><section class="secao"><div class="secao-titulo"><h2>Dica da semana</h2></div><div class="dica"><img src="orquidea.jpg" alt="Orquídea branca"><div><span class="rotulo">Cuidado com carinho</span><h3>Cuide das suas orquídeas</h3><p>Prefira um local iluminado sem sol forte direto e observe o substrato antes de regar.</p></div></div></section>`;vincularBusca();}
+function home(){const destaqueHoraMaluca=cartaoHoraMaluca();const emOferta=produtos.filter(p=>p.preco<p.precoNormal&&p.tipo!=='rebaixa'),rebaixados=produtos.filter(p=>p.preco<p.precoNormal&&p.tipo==='rebaixa'),destaques=[...produtos].sort((a,b)=>Number(Boolean(b.imagem))-Number(Boolean(a.imagem))).slice(0,8);main.innerHTML=`${heroLancamento()}${destaqueHoraMaluca}${campoBusca()}${painelClube()}<section class="secao"><div class="secao-titulo"><h2>Encontre sua planta</h2></div>${chips()}</section>${emOferta.length?`<section class="secao"><div class="secao-titulo"><h2>Ofertas de lançamento</h2><button type="button" data-categoria="Ofertas">Ver todas</button></div><div class="lanc-trilho">${emOferta.slice(0,6).map(cartaoOfertaLancamento).join('')}</div></section>`:''}${rebaixados.length?`<section class="secao"><div class="secao-titulo"><h2>Preços reduzidos</h2><button type="button" data-categoria="Preços reduzidos">Ver todos</button></div>${grade(rebaixados.slice(0,4),rebaixados.length===1?"oferta-unica":"")}</section>`:''}<section class="secao"><div class="secao-titulo"><h2>Escolhas especiais</h2><button type="button" data-categoria="Todos">Ver catálogo</button></div>${grade(destaques)}</section><section class="secao"><div class="secao-titulo"><h2>Dica da semana</h2></div><div class="dica"><img src="orquidea.jpg" alt="Orquídea branca"><div><span class="rotulo">Cuidado com carinho</span><h3>Cuide das suas orquídeas</h3><p>Prefira um local iluminado sem sol forte direto e observe o substrato antes de regar.</p></div></div></section>`;vincularBusca();}
 function resultados(){const q=normal(busca),ps=produtos.filter(p=>(categoria==='Todos'||(categoria==='Ofertas'?p.preco<p.precoNormal&&p.tipo!=='rebaixa':categoria==='Preços reduzidos'?p.preco<p.precoNormal&&p.tipo==='rebaixa':p.categoria===categoria))&&(!q||normal(p.nome+' '+p.categoria).includes(q)));$('resultados-busca').innerHTML=`<p class="subtitulo">${ps.length} ${ps.length===1?'produto encontrado':'produtos encontrados'}</p>${grade(ps)}`;}
 function vincularBusca(){$('busca-produto')?.addEventListener('input',e=>{busca=e.target.value;if(pagina==='inicio'){pagina='buscar';categoria='Todos';mostrar(false);$('busca-produto').focus();$('busca-produto').setSelectionRange?.(busca.length,busca.length);}else resultados();});}
 function pesquisar(){main.innerHTML=`<h1 class="pagina-titulo">Explore nossa loja</h1>${campoBusca()}${chips()}<div id="resultados-busca"></div>`;vincularBusca();resultados();}
@@ -140,7 +187,7 @@ async function atualizarPedidos(silencioso=false){if(ocupado||consultandoPedidos
 function abrirDetalhe(id){const p=produto(id);if(!p)return;let n=1;const d=$('produto-detalhe');d.innerHTML=`<div class="modal-foto">${foto(p)}</div><h2 class="modal-titulo" id="modal-titulo">${html(p.nome)}</h2><p class="subtitulo">${html(p.categoria)} · Disponível na loja</p><div class="preco">${p.preco<p.precoNormal?`<del>${dinheiro(p.precoNormal)}</del>`:''}<strong>${dinheiro(p.preco)}</strong></div><div class="modal-rodape"><div class="qtd"><button type="button" id="det-menos">−</button><span id="det-qtd">1</span><button type="button" id="det-mais">+</button></div><button type="button" class="principal" id="det-add">Adicionar</button></div>`;$('det-menos').onclick=()=>{n=Math.max(1,n-1);$('det-qtd').textContent=n;};$('det-mais').onclick=()=>{n=Math.min(50,n+1);$('det-qtd').textContent=n;};$('det-add').onclick=()=>{mudarQuantidade(id,n);$('produto-modal').close();};$('produto-modal').showModal();}
 function ir(n){if(ocupado)return;clearTimeout(timer);$('mensagem').hidden=true;pagina=n;if(n==='inicio'){busca='';categoria='Todos';}mostrar();if(n==='pedidos')void atualizarPedidos();else if(['inicio','buscar','carrinho'].includes(n))void refrescarCatalogo();}
 function mostrar(rolar=true){document.querySelectorAll('.navegacao button').forEach(b=>{if(b.dataset.pagina===pagina||b.dataset.pagina==='carrinho'&&pagina==='checkout')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(pagina==='inicio')home();else if(pagina==='buscar')pesquisar();else if(pagina==='carrinho')carrinhoTela();else if(pagina==='checkout')checkout();else if(pagina==='pedidos')pedidosTela();atualizarBadge();atualizarAtalhoDoClube();if(rolar)window.scrollTo(0,0);}
-main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)mudarQuantidade(b.dataset.add,1);else if(b.dataset.sub)mudarQuantidade(b.dataset.sub,-1);else if(b.dataset.detalhe)abrirDetalhe(b.dataset.detalhe);else if(b.dataset.categoria){categoria=b.dataset.categoria;busca='';ir('buscar');}});
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.boasVindas){if(!bonusResgatado()){salvar('ev-previa-boas-vindas',true);avisar('Pronto! '+(lojaConfig.clube?.lancamento?.bonusBoasVindas||0)+' pontos de boas-vindas no seu Clube.');mostrar(false);atualizarAtalhoDoClube();setTimeout(()=>$('clube-espaco-verde')?.scrollIntoView({behavior:'smooth',block:'center'}),150);}return;}if(b.dataset.add)mudarQuantidade(b.dataset.add,1);else if(b.dataset.sub)mudarQuantidade(b.dataset.sub,-1);else if(b.dataset.detalhe)abrirDetalhe(b.dataset.detalhe);else if(b.dataset.categoria){categoria=b.dataset.categoria;busca='';ir('buscar');}});
 document.querySelectorAll('.navegacao button').forEach(b=>b.onclick=()=>ir(b.dataset.pagina));$('topo-carrinho').onclick=()=>ir('carrinho');$('topo-clube').onclick=()=>{ir('inicio');$('clube-espaco-verde')?.scrollIntoView({block:'start'});};$('fechar-modal').onclick=()=>$('produto-modal').close();
 async function carregar(){try{const r=await api('catalogo');produtos=r.produtos||[];campanhas=r.campanhas||[];lojaConfig=r.configuracao||lojaConfig;ultimoCatalogo=Date.now();$('nome-loja').textContent=r.loja;mostrar();}catch(e){main.innerHTML=`<div class="vazio"><h2>Loja indisponível</h2><p>${html(e.message)}</p><button type="button" class="principal" id="tentar">Tentar novamente</button></div>`;$('tentar').onclick=carregar;}}
 async function refrescarCatalogo(){if(atualizandoCatalogo||ocupado||pendente||document.hidden||!['inicio','buscar','carrinho'].includes(pagina)||Date.now()-ultimoCatalogo<5000)return;atualizandoCatalogo=true;try{const r=await api('catalogo'),novos=r.produtos||[];ultimoCatalogo=Date.now();if(pendente||ocupado||pagina==='checkout')return;const novasCampanhas=r.campanhas||[];lojaConfig=r.configuracao||lojaConfig;if(JSON.stringify(novos)===JSON.stringify(produtos)&&JSON.stringify(novasCampanhas)===JSON.stringify(campanhas))return;campanhas=novasCampanhas;const mudou=Object.keys(carrinho).some(id=>{const a=produto(id),b=novos.find(p=>p.id===id);return !b||!a||a.preco!==b.preco;});produtos=novos;for(const id of Object.keys(carrinho))if(!produto(id))delete carrinho[id];salvar('ev-loja-carrinho',carrinho);if(pagina==='buscar'&&$('resultados-busca')){resultados();atualizarBadge();}else if(['inicio','carrinho'].includes(pagina))mostrar(false);if(mudou)avisar('Preços ou disponibilidade do carrinho foram atualizados. Confira.');}catch{}finally{atualizandoCatalogo=false;}}
@@ -151,5 +198,5 @@ setInterval(() => {
   relogio.textContent = tempoDaOferta(restante);
   if (!restante) void refrescarCatalogo();
 }, 1000);
-setInterval(refrescarCatalogo,20000);setInterval(()=>{if(!document.hidden)void atualizarPedidos(true);},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refrescarCatalogo();void atualizarPedidos(true);}});
+setInterval(()=>{const r=$('tempo-lancamento');if(r)r.textContent=tempoLancamento(lancamentoRestante());},30000);setInterval(refrescarCatalogo,20000);setInterval(()=>{if(!document.hidden)void atualizarPedidos(true);},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refrescarCatalogo();void atualizarPedidos(true);}});
 carregar();void atualizarPedidos(true);

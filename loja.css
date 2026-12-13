@@ -66,3 +66,37 @@
   .topo .marca span{display:none}
   .hora-maluca{min-height:435px}
 }
+
+/* ===== Lançamento do app: abertura, clube e ofertas (Claude) ===== */
+.lanc-hero{position:relative;margin:.8rem .9rem 1rem;border-radius:22px;overflow:hidden;min-height:440px;color:#fff;background:#0f2a22;box-shadow:0 10px 28px rgba(15,42,34,.35)}
+.lanc-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lanc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,34,.12) 0%,rgba(15,42,34,.5) 38%,rgba(15,42,34,.96) 74%)}
+.lanc-selo{position:absolute;z-index:2;top:14px;left:14px;background:#c2185b;color:#fff;font-weight:900;font-size:.72rem;letter-spacing:.12em;padding:.4rem .78rem;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.lanc-conteudo{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:1.1rem 1.1rem 1.15rem}
+.lanc-pre{color:#e8c98c;font-weight:800;letter-spacing:.14em;font-size:.72rem;margin:0}
+.lanc-conteudo h1{font-family:inherit;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.75rem,8.4vw,2.2rem);line-height:1.05;margin:.3rem 0 .55rem;color:#fff}
+.lanc-bonus{display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.1);border:1px solid rgba(232,201,140,.6);border-radius:16px;padding:.7rem .8rem;margin:.2rem 0 .8rem;backdrop-filter:blur(4px)}
+.lanc-num{font-family:Georgia,serif;font-size:2.6rem;font-weight:700;color:#e8c98c;line-height:1;text-align:center}
+.lanc-num small{display:block;font:800 .68rem/1.2 system-ui,sans-serif;letter-spacing:.12em;color:#fff}
+.lanc-bonus p{margin:0;font-size:.9rem;line-height:1.32}.lanc-bonus b{color:#e8c98c}
+.lanc-cta{display:block;width:100%;border:0;cursor:pointer;background:linear-gradient(135deg,#e8c98c,#b58b51);color:#22180a;font-weight:900;font-size:1.04rem;padding:.92rem;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.lanc-cta:disabled{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;cursor:default}
+.lanc-prazo{text-align:center;font-size:.8rem;margin:.55rem 0 0;color:#fff}.lanc-prazo b{color:#e8c98c}
+.clube.clube-lanc{display:block;margin:.2rem .9rem 1rem;background:#fffefa;border:1px solid #dce5d9;border-radius:18px;padding:.9rem 1rem;color:#204538}
+.clube-lanc-topo{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}.clube-lanc-topo h2{margin:0;font-size:1.15rem}.clube-lanc-topo strong{font-size:1.1rem;color:#18382e}
+.clube-barra{height:12px;background:#e8eee3;border-radius:999px;margin:.65rem 0 .4rem;overflow:hidden}.clube-barra i{display:block;height:100%;background:linear-gradient(90deg,#b58b51,#e8c98c);border-radius:999px;transition:width .6s}
+.clube-meta{margin:0;font-size:.85rem;color:#607467}.clube-meta b{color:#204538}
+.clube-passos{display:flex;gap:.5rem;margin-top:.75rem}.clube-passos div{flex:1;background:#f7f7ef;border-radius:12px;padding:.5rem .35rem;text-align:center;font-size:.74rem;line-height:1.25}.clube-passos b{display:block;font-size:1.1rem;color:#18382e}
+.clube-lanc .clube-demo-nota{margin:.6rem 0 0;font-size:.72rem;color:#607467}
+.lanc-trilho{display:flex;gap:.75rem;overflow-x:auto;padding:.1rem .1rem 1rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.lanc-card{flex:0 0 76%;max-width:300px;scroll-snap-align:start;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #dce5d9;box-shadow:0 6px 16px rgba(24,56,46,.12)}
+.lanc-card-foto{position:relative;display:block;width:100%;height:190px;padding:0;border:0;background:#e9eedb;cursor:pointer}
+.lanc-card-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.lanc-desc{position:absolute;top:10px;left:10px;background:#c2185b;color:#fff;font-weight:900;font-size:1.15rem;padding:.3rem .6rem;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.lanc-pts{position:absolute;bottom:10px;left:10px;background:linear-gradient(135deg,#e8c98c,#b58b51);color:#22180a;font-weight:900;font-size:.78rem;padding:.3rem .55rem;border-radius:999px}
+.lanc-card-info{padding:.7rem .85rem .85rem}
+.lanc-card-nome{display:block;padding:0;border:0;background:none;font:inherit;font-weight:700;font-size:.98rem;color:#204538;text-align:left;cursor:pointer}
+.lanc-precos{display:flex;align-items:baseline;gap:.5rem;margin:.3rem 0 .1rem}.lanc-precos del{color:#607467;font-size:.85rem}.lanc-precos strong{font-size:1.45rem;color:#18382e}
+.lanc-eco{margin:0;font-size:.8rem;color:#c2185b;font-weight:800}
+.lanc-add{margin-top:.6rem;width:100%;border:0;background:#18382e;color:#fff;border-radius:12px;padding:.65rem;font-weight:800;font-size:.92rem;cursor:pointer}
+@media (min-width:760px){.lanc-hero{min-height:420px}.lanc-card{flex-basis:260px}}
